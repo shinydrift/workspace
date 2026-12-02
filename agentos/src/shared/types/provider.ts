@@ -50,9 +50,9 @@ export const DEFAULT_BACKEND: Record<Provider, ProviderBackend> = {
 // Hardcoded model lists per provider, surfaced in the Provider Priority UI.
 // First entry is treated as the provider's default when no model is selected.
 export const PROVIDER_MODELS: Record<Provider, string[]> = {
-  claude: ['claude-fable-5', 'claude-opus-5', 'claude-opus-4-8', 'claude-sonnet-5', 'claude-haiku-4-5'],
-  'claude-interactive': ['claude-fable-5', 'claude-opus-5', 'claude-opus-4-8', 'claude-sonnet-5', 'claude-haiku-4-5'],
-  codex: ['gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna', 'gpt-5.5', 'gpt-5.4', 'gpt-5.4-mini'],
+  claude: ['claude-fable-5-2', 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'],
+  'claude-interactive': ['claude-fable-5-2', 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'],
+  codex: ['gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6-luna'],
   gemini: [
     'gemini-3.6-flash',
     'gemini-3.5-flash',
@@ -79,6 +79,10 @@ export const PROVIDER_MODELS: Record<Provider, string[]> = {
 
 // User-friendly display names sourced from each provider's official documentation.
 export const MODEL_LABEL: Record<string, string> = {
+  'claude-fable-5-2': 'Fable 5.2',
+  'claude-opus-5-5': 'Opus 5.5',
+  'claude-sonnet-5-5': 'Sonnet 5.5',
+  'claude-haiku-5-5': 'Haiku 5.5',
   'claude-fable-5': 'Fable 5',
   'claude-opus-5': 'Opus 5',
   'claude-opus-4-8': 'Opus 4.8',
@@ -86,6 +90,9 @@ export const MODEL_LABEL: Record<string, string> = {
   'claude-sonnet-5': 'Sonnet 5',
   'claude-sonnet-4-6': 'Sonnet 4.6',
   'claude-haiku-4-5': 'Haiku 4.5',
+  'gpt-6.2-sol': 'GPT-6.2 Sol',
+  'gpt-6.2-astra': 'GPT-6.2 Astra',
+  'gpt-6-luna': 'GPT-6 Luna',
   'gpt-5.6-sol': 'GPT-5.6 Sol',
   'gpt-5.6-terra': 'GPT-5.6 Terra',
   'gpt-5.6-luna': 'GPT-5.6 Luna',
@@ -112,8 +119,25 @@ export const MODEL_LABEL: Record<string, string> = {
 // Models removed from new-selection menus but retained so saved app/project settings
 // continue launching without silently falling back to the provider default.
 const LEGACY_PROVIDER_MODELS: Partial<Record<Provider, readonly string[]>> = {
-  claude: ['claude-opus-4-7', 'claude-sonnet-4-6'],
-  'claude-interactive': ['claude-opus-4-7', 'claude-sonnet-4-6'],
+  claude: [
+    'claude-fable-5',
+    'claude-opus-5',
+    'claude-opus-4-8',
+    'claude-opus-4-7',
+    'claude-sonnet-5',
+    'claude-sonnet-4-6',
+    'claude-haiku-4-5',
+  ],
+  'claude-interactive': [
+    'claude-fable-5',
+    'claude-opus-5',
+    'claude-opus-4-8',
+    'claude-opus-4-7',
+    'claude-sonnet-5',
+    'claude-sonnet-4-6',
+    'claude-haiku-4-5',
+  ],
+  codex: ['gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna', 'gpt-5.5', 'gpt-5.4', 'gpt-5.4-mini'],
   gemini: ['gemini-3-pro', 'gemini-3-flash'],
 };
 
