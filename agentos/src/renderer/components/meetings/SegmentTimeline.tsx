@@ -525,15 +525,22 @@ export function SegmentTimeline({ defaultProject, active }: SegmentTimelineProps
     setError('');
     try {
       const name = `Meeting - ${fmtRange(selFrom, selTo)}`;
+      // Materialize the slot as a real recording first, so the meeting has its own audio + transcript
+      // (player in Past Recordings, survives segment pruning) and runs through the recording_id path.
+      const { recordingId } = await window.electronAPI.files.createRecordingFromWindow({
+        from: selFrom,
+        to: selTo,
+      });
       const thread = await window.electronAPI.thread.create({
         name,
         workingDirectory: defaultProject.path,
         projectName: defaultProject.name?.trim() || undefined,
       });
-      upsertThread({ ...thread, logBuffer: [] });
+      await window.electronAPI.files.setRecordingThread({ recordingId, threadId: thread.id }).catch((): null => null);
+      upsertThread({ ...thread, logBuffer: [], recordingId });
       await window.electronAPI.terminal.sendInput({
         threadId: thread.id,
-        input: `/meeting-notes\nwindow_from: ${selFrom}\nwindow_to: ${selTo}\n`,
+        input: `/meeting-notes\nrecording_id: ${recordingId}\n`,
       });
       setSelectedThread(thread.id);
       setOpen(false);

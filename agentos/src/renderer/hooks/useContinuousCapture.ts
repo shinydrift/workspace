@@ -74,6 +74,13 @@ export function useContinuousCapture(): UseContinuousCaptureResult {
     } catch (err) {
       // A single failed segment must not stop continuous capture.
       console.error('continuous capture: segment failed', getErrorMessage(err));
+      void window.electronAPI.files
+        .reportSegmentFailure({
+          startedAt,
+          durationSeconds: chunks.reduce((n, c) => n + c.length, 0) / sampleRate,
+          error: getErrorMessage(err),
+        })
+        .catch((): null => null);
     }
   }, []);
 

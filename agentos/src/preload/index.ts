@@ -215,6 +215,8 @@ const api = {
     readRecording: (req: IPCInput<'recording:read'>) => invoke('recording:read', req),
     listRecordings: () => invoke('recording:list'),
     listSegments: (req: IPCInput<'recording:segments'>) => invoke('recording:segments', req),
+    reportSegmentFailure: (req: IPCInput<'recording:segmentFailed'>) => invoke('recording:segmentFailed', req),
+    createRecordingFromWindow: (req: IPCInput<'recording:fromWindow'>) => invoke('recording:fromWindow', req),
   },
 
   desktopCapturer: {

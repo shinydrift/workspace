@@ -65,6 +65,9 @@ function parseSkillMd(raw: string): { name: string; description: string; body: s
 // signature = sorted comma list of "name:contentHash" pairs — detects both name changes and content changes.
 // owned     = names AgentOS previously wrote — required so we never overwrite a user-installed skill.
 const BUNDLED_SKILLS_SENTINEL = '.agentos-bundled-skills.json';
+// Sentinel written by the app before it was renamed from Arc. Its `owned` names are skills the
+// app installed, so they must stay updatable — otherwise they freeze at their Arc-era content.
+const LEGACY_ARC_SKILLS_SENTINEL = '.arc-bundled-skills.json';
 const LEGACY_PLUGIN_DIR_SEGMENTS = ['.claude', 'plugins', 'agentos-bundled'];
 
 interface BundledSkillsSentinel {
@@ -124,11 +127,22 @@ export async function ensureBundledClaudeSkills(userHome: string, bundledSkillsD
   const currentSignature = validSkillNames.map((name) => `${name}:${contentHash(skillContents.get(name)!)}`).join(',');
 
   const sentinelPath = path.join(skillsDir, BUNDLED_SKILLS_SENTINEL);
-  let previousOwned = new Set<string>();
+  const legacySentinelPath = path.join(skillsDir, LEGACY_ARC_SKILLS_SENTINEL);
+  let legacyOwned: string[] = [];
+  try {
+    const legacy = JSON.parse(await fs.readFile(legacySentinelPath, 'utf8')) as Partial<BundledSkillsSentinel>;
+    if (Array.isArray(legacy.owned)) legacyOwned = legacy.owned;
+  } catch {
+    // no legacy sentinel — nothing to migrate
+  }
+  const hasLegacySentinel = legacyOwned.length > 0;
+
+  const previousOwned = new Set<string>(legacyOwned);
   try {
     const stored = JSON.parse(await fs.readFile(sentinelPath, 'utf8')) as BundledSkillsSentinel;
-    if (stored.signature === currentSignature) return;
-    if (Array.isArray(stored.owned)) previousOwned = new Set(stored.owned);
+    // A pending Arc migration forces a sync even when the bundled content is unchanged.
+    if (stored.signature === currentSignature && !hasLegacySentinel) return;
+    if (Array.isArray(stored.owned)) for (const name of stored.owned) previousOwned.add(name);
   } catch {
     // sentinel missing, unreadable, or malformed — proceed with sync
   }
@@ -175,6 +189,8 @@ export async function ensureBundledClaudeSkills(userHome: string, bundledSkillsD
       owned: [...nextOwned].sort(),
     };
     await fs.writeFile(sentinelPath, JSON.stringify(sentinel), 'utf8');
+    // Ownership now lives in the AgentOS sentinel; drop the Arc one so the migration runs once.
+    if (hasLegacySentinel) await fs.rm(legacySentinelPath, { force: true });
   } catch {
     // non-fatal — next startup will re-sync
   }

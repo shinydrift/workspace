@@ -276,6 +276,14 @@ export type IPCMap = {
     input: { from: number; to: number };
     output: RecordingRecord[];
   };
+  'recording:segmentFailed': {
+    input: { startedAt: number; durationSeconds: number; error: string };
+    output: void;
+  };
+  'recording:fromWindow': {
+    input: { from: number; to: number; title?: string };
+    output: { recordingId: string };
+  };
 
   // Desktop capturer (system audio source IDs)
   'desktop:getSources': { input: { types: string[] }; output: Array<{ id: string; name: string }> };
@@ -496,6 +504,8 @@ export const TYPED_CHANNEL_SET: ReadonlySet<string> = new Set<IPCChannel>([
   'recording:read',
   'recording:list',
   'recording:segments',
+  'recording:segmentFailed',
+  'recording:fromWindow',
   'desktop:getSources',
   'kanban:list',
   'kanban:get',

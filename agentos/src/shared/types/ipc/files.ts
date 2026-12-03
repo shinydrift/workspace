@@ -8,6 +8,8 @@ export const FILES_IPC_CHANNELS = {
   RECORDING_READ: 'recording:read',
   RECORDING_LIST: 'recording:list',
   RECORDING_SEGMENTS: 'recording:segments',
+  RECORDING_SEGMENT_FAILED: 'recording:segmentFailed',
+  RECORDING_FROM_WINDOW: 'recording:fromWindow',
 } as const;
 
 export interface RecordingRecord {
