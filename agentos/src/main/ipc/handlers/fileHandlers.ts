@@ -15,6 +15,8 @@ import {
   listSegmentsInRange,
 } from '../../threads/db';
 import { handleIpc } from '../ipcResponse';
+import { eventLogger } from '../../utils/eventLog';
+import { stitchWindow, type WindowSegment } from '../../audio/windowRecording';
 
 const MAX_AUDIO_BYTES = 500 * 1024 * 1024; // 500 MB
 const MAX_TRANSCRIPT_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -55,6 +57,20 @@ const RecordingSegmentsSchema = z.object({
   to: z.number().finite().nonnegative(),
 });
 
+const RecordingSegmentFailedSchema = z.object({
+  startedAt: z.number().finite().nonnegative(),
+  durationSeconds: z.number().finite().nonnegative(),
+  error: z.string().max(2000),
+});
+
+const RecordingFromWindowSchema = z
+  .object({
+    from: z.number().finite().nonnegative(),
+    to: z.number().finite().nonnegative(),
+    title: z.string().max(MAX_TITLE_LENGTH).optional(),
+  })
+  .refine((w) => w.to > w.from && w.to - w.from <= MAX_DURATION_SECONDS * 1000, 'Invalid meeting window');
+
 const recordingIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
 
 const RecordingSetThreadSchema = z.object({
@@ -70,6 +86,48 @@ const RecordingSetTitleSchema = z.object({
 const RecordingDeleteSchema = z.object({
   recordingId: recordingIdSchema,
 });
+
+/** Writes audio + transcript into recordings/{id}/ atomically (tmp dir + rename), then inserts the row. */
+async function writeRecording(rec: {
+  audio: Buffer;
+  transcript: string;
+  title: string | null;
+  durationSeconds: number;
+  createdAt: number;
+  kind: 'segment' | null;
+}): Promise<string> {
+  const recordingId = nanoid();
+  const dir = path.join(recordingsRoot(), recordingId);
+  const tmpDir = `${dir}.tmp`;
+  await fs.mkdir(tmpDir, { recursive: true });
+  try {
+    await fs.writeFile(path.join(tmpDir, 'audio.wav'), rec.audio);
+    await fs.writeFile(path.join(tmpDir, 'transcript.txt'), rec.transcript, 'utf8');
+    await fs.rename(tmpDir, dir);
+    saveRecording({
+      id: recordingId,
+      title: rec.title,
+      audioPath: path.join(dir, 'audio.wav'),
+      transcriptPath: path.join(dir, 'transcript.txt'),
+      durationSeconds: rec.durationSeconds,
+      createdAt: rec.createdAt,
+      kind: rec.kind,
+    });
+  } catch (err) {
+    try {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    } catch {
+      /* ignore */
+    }
+    try {
+      await fs.rm(dir, { recursive: true, force: true });
+    } catch {
+      /* ignore */
+    }
+    throw err;
+  }
+  return recordingId;
+}
 
 export function registerFileHandlers(): void {
   ipcMain.handle(IPC_CHANNELS.FILE_UPLOAD, (_e, raw: { threadId: string; fileName: string; data: ArrayBuffer }) =>
@@ -110,38 +168,55 @@ export function registerFileHandlers(): void {
   ipcMain.handle(IPC_CHANNELS.RECORDING_SAVE, (_e, raw: unknown) =>
     handleIpc(async () => {
       const { duration, arrayBuffer, transcript, title, kind, startedAt } = RecordingSaveSchema.parse(raw);
-      const recordingId = nanoid();
-      const root = recordingsRoot();
-      const dir = path.join(root, recordingId);
-      const tmpDir = `${dir}.tmp`;
-      await fs.mkdir(tmpDir, { recursive: true });
-      try {
-        await fs.writeFile(path.join(tmpDir, 'audio.wav'), Buffer.from(arrayBuffer));
-        await fs.writeFile(path.join(tmpDir, 'transcript.txt'), transcript, 'utf8');
-        await fs.rename(tmpDir, dir);
-        saveRecording({
-          id: recordingId,
-          title: title ?? null,
-          audioPath: path.join(dir, 'audio.wav'),
-          transcriptPath: path.join(dir, 'transcript.txt'),
-          durationSeconds: duration,
-          // Segments record their wall-clock start so time-slot ranges line up; manual meetings stamp now.
-          createdAt: kind === 'segment' && startedAt !== undefined ? startedAt : Date.now(),
-          kind: kind ?? null,
-        });
-      } catch (err) {
+      const recordingId = await writeRecording({
+        audio: Buffer.from(arrayBuffer),
+        transcript,
+        title: title ?? null,
+        durationSeconds: duration,
+        // Segments record their wall-clock start so time-slot ranges line up; manual meetings stamp now.
+        createdAt: kind === 'segment' && startedAt !== undefined ? startedAt : Date.now(),
+        kind: kind ?? null,
+      });
+      return { recordingId };
+    })
+  );
+
+  // A meeting picked on the continuous-capture timeline becomes a standalone recording: its own
+  // audio + transcript, listed under Past Recordings, and untouched by the 7-day segment pruning.
+  ipcMain.handle(IPC_CHANNELS.RECORDING_FROM_WINDOW, (_e, raw: unknown) =>
+    handleIpc(async () => {
+      const { from, to, title } = RecordingFromWindowSchema.parse(raw);
+      const root = path.resolve(recordingsRoot());
+      const segments: WindowSegment[] = [];
+      for (const row of listSegmentsInRange(from, to)) {
         try {
-          await fs.rm(tmpDir, { recursive: true, force: true });
-        } catch {
-          /* ignore */
+          assertContained(row.audioPath, root);
+          const wav = await fs.readFile(row.audioPath);
+          let transcript = '(transcript unavailable)';
+          try {
+            assertContained(row.transcriptPath, root);
+            transcript = await fs.readFile(row.transcriptPath, 'utf8');
+          } catch {
+            /* keep the audio even when its transcript is missing */
+          }
+          segments.push({ startedAt: row.createdAt, wav, transcript });
+        } catch (err) {
+          eventLogger.warn('recordings', 'Segment audio unreadable while building meeting', {
+            segmentId: row.id,
+            error: String(err),
+          });
         }
-        try {
-          await fs.rm(dir, { recursive: true, force: true });
-        } catch {
-          /* ignore */
-        }
-        throw err;
       }
+      const stitched = stitchWindow(segments, from, to);
+      if (!stitched) throw new Error('No recorded audio in the selected time window');
+      const recordingId = await writeRecording({
+        audio: stitched.wav,
+        transcript: stitched.transcript,
+        title: title ?? null,
+        durationSeconds: stitched.durationSeconds,
+        createdAt: stitched.startedAt,
+        kind: null,
+      });
       return { recordingId };
     })
   );
@@ -210,6 +285,19 @@ export function registerFileHandlers(): void {
     handleIpc(async () => {
       const { from, to } = RecordingSegmentsSchema.parse(raw);
       return listSegmentsInRange(from, to);
+    })
+  );
+
+  // A dropped continuous-capture segment leaves a hole in the timeline. Record it so a gap can be
+  // told apart from the app simply not running.
+  ipcMain.handle(IPC_CHANNELS.RECORDING_SEGMENT_FAILED, (_e, raw: unknown) =>
+    handleIpc(async () => {
+      const { startedAt, durationSeconds, error } = RecordingSegmentFailedSchema.parse(raw);
+      eventLogger.error('recordings', 'Capture segment dropped', {
+        startedAt: new Date(startedAt).toISOString(),
+        durationSeconds,
+        error,
+      });
     })
   );
 }

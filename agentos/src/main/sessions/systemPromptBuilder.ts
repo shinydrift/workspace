@@ -115,8 +115,11 @@ export function buildHeadlessSystemPrompt(input: HeadlessPromptInput): HeadlessP
     `\n## Recordings (agentos-recordings MCP)\n` +
     `Access meeting recording transcripts and metadata.\n\n` +
     `Available tools:\n` +
-    `- get_recording_meta(recording_id) — duration_seconds, created_at, thread_id, file paths\n` +
-    `- get_transcript(recording_id) — raw transcript text\n`;
+    `- list_recordings(limit?, offset?) — manual meeting recordings, newest first\n` +
+    `- get_recording_meta(recording_id) — title, duration_seconds, created_at, thread_id\n` +
+    `- get_transcript(recording_id) — raw transcript text\n` +
+    `- list_segments(from, to) — continuous-capture 5-minute segments overlapping a unix-ms window\n` +
+    `- get_window_transcript(from, to) — merged transcript of the segments in a unix-ms window\n`;
   parts.push(memoryPrompt, threadPrompt, councilPrompt, recordingsPrompt);
   effectiveSystemPrompt = parts.join('\n');
 
