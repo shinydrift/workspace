@@ -202,6 +202,7 @@ const api = {
   app: {
     getInfo: () => invoke('app:getInfo'),
     getUpdateStatus: () => invoke('app:getUpdateStatus'),
+    checkForUpdates: () => invoke('app:checkForUpdates'),
     quitAndInstall: () => invoke('app:quitAndInstall'),
   },
 

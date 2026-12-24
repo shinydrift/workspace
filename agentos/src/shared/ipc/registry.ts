@@ -76,6 +76,7 @@ import type {
   PersonalitySettings,
   RecordingRecord,
   UpdateReadyEvent,
+  UpdateCheckResult,
   IPC_CHANNELS,
 } from '../types';
 import type { GraphQueryResult } from '../../main/memory/graph';
@@ -233,6 +234,7 @@ export type IPCMap = {
   // App
   'app:getInfo': { input: undefined; output: { version: string } };
   'app:getUpdateStatus': { input: undefined; output: UpdateReadyEvent | null };
+  'app:checkForUpdates': { input: undefined; output: UpdateCheckResult };
   'app:quitAndInstall': { input: undefined; output: void };
 
   // File
@@ -494,6 +496,7 @@ export const TYPED_CHANNEL_SET: ReadonlySet<string> = new Set<IPCChannel>([
   'env:listShellVars',
   'app:getInfo',
   'app:getUpdateStatus',
+  'app:checkForUpdates',
   'app:quitAndInstall',
   'file:upload',
   'transcript:save',
