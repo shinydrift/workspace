@@ -9,12 +9,16 @@ export const MISC_IPC_CHANNELS = {
   ENV_LIST_SHELL_VARS: 'env:listShellVars',
   APP_GET_INFO: 'app:getInfo',
   APP_GET_UPDATE_STATUS: 'app:getUpdateStatus',
+  APP_CHECK_FOR_UPDATES: 'app:checkForUpdates',
   APP_QUIT_AND_INSTALL: 'app:quitAndInstall',
 } as const;
 
 export interface UpdateReadyEvent {
   releaseName: string;
 }
+
+/** 'unsupported': development builds and platforms without an auto-updater (Linux). */
+export type UpdateCheckResult = 'up-to-date' | 'downloading' | 'ready' | 'unsupported';
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 

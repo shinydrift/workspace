@@ -11,7 +11,7 @@ import { getLogHistory } from '../../utils/eventLog';
 import { runHealthChecks } from '../../health/service';
 import { getHostShellEnv } from '../../utils/hostEnv';
 import { getStore } from '../../store';
-import { getPendingUpdate, requestQuitAndInstall } from '../../bootstrap/updates';
+import { checkForUpdates, getPendingUpdate, requestQuitAndInstall } from '../../bootstrap/updates';
 import { ThreadIdSchema } from './schemas';
 import { handleIpc } from '../ipcResponse';
 
@@ -226,6 +226,8 @@ export function registerMiscHandlers(): void {
   );
 
   ipcMain.handle(IPC_CHANNELS.APP_GET_UPDATE_STATUS, () => handleIpc(() => getPendingUpdate()));
+
+  ipcMain.handle(IPC_CHANNELS.APP_CHECK_FOR_UPDATES, () => handleIpc(() => checkForUpdates()));
 
   ipcMain.handle(IPC_CHANNELS.APP_QUIT_AND_INSTALL, () =>
     handleIpc(() => {
