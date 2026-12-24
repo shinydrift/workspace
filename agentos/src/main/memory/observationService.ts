@@ -1,6 +1,6 @@
 import type { Database } from 'better-sqlite3';
 import { applyDecay, type TemporalDecayConfig } from './search/temporalDecay';
-import { buildFtsQuery, bm25RankToScore } from './search/hybrid';
+import { buildFtsQuery } from './search/hybrid';
 import { hashText } from './utils';
 import { checkObsVecTable, ensureObsVecTable } from './db';
 import type { EmbeddingProvider } from './embedding/provider';
@@ -114,7 +114,7 @@ export async function searchObservations(
          JOIN observations o ON o.id = observations_fts.id
          JOIN entities e ON e.id = o.entity_id
          WHERE observations_fts MATCH ? AND o.project_id = ?
-         ORDER BY bm25_rank ASC LIMIT ?`
+         ORDER BY bm25_rank DESC LIMIT ?`
       )
       .all(ftsQ, projectId, topK * 2) as Array<{
       obs_id: string;
@@ -126,6 +126,8 @@ export async function searchObservations(
       entity_type: string;
       bm25_rank: number;
     }>;
+    // Rows are best-first; score relative to the best match so it lands in (0, 1].
+    const best = rows[0]?.bm25_rank;
     for (const r of rows) {
       scoreMap.set(r.obs_id, {
         entityId: r.entity_id,
@@ -133,7 +135,7 @@ export async function searchObservations(
         entityType: r.entity_type,
         observationId: r.obs_id,
         text: r.obs_text,
-        score: bm25RankToScore(r.bm25_rank),
+        score: r.bm25_rank / best,
         createdAt: r.created_at,
         sourceChunkId: r.source_chunk_id,
       });

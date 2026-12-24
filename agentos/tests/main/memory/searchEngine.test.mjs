@@ -189,7 +189,7 @@ function runFtsFallback(db, ftsQ, provider) {
       `SELECT c.id, c.model FROM chunks_fts
        JOIN chunks c ON c.id = chunks_fts.id
        WHERE chunks_fts MATCH ?${modelClause}
-       ORDER BY -bm25(chunks_fts) ASC LIMIT 10`
+       ORDER BY -bm25(chunks_fts) DESC LIMIT 10`
     )
     .all(ftsQ, ...modelArgs);
 }

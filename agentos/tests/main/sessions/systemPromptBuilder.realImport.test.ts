@@ -98,6 +98,25 @@ test('inbound: posts via agentos-thread with ask_clarification, sets SLACK env',
   assert.equal(result.extraEnv?.SLACK_THREAD_TS, '111.222');
 });
 
+// ── Memory-first workflow step ──────────────────────────────────────────────────
+
+test('interactive workflows start with /memory-search, before clarifying or planning', () => {
+  for (const slackCtx of [null, { channelId: 'C1', threadTs: '111.222' }]) {
+    const prompt = buildHeadlessSystemPrompt(baseInput({ slackCtx })).effectiveSystemPrompt ?? '';
+    const workflow = prompt.slice(prompt.indexOf('Workflow:\n'));
+    assert.match(workflow, /^Workflow:\n1\. [^\n]*\/memory-search/);
+    assert.ok(workflow.includes('\n2. If the request is ambiguous'));
+    assert.ok(workflow.includes('\n7. For skill-based or multi-step tasks'));
+  }
+});
+
+test('automations get no memory-first workflow step', () => {
+  const prompt =
+    buildHeadlessSystemPrompt(baseInput({ slackCtx: { channelId: 'C-AUTO', threadTs: null } })).effectiveSystemPrompt ??
+    '';
+  assert.ok(!prompt.includes('Workflow:\n'));
+});
+
 // ── Kanban task-main (threadTs present, agentRole task-main) ─────────────────────
 
 test('kanban task-main: posts via agentos-thread, autonomous (no ask_clarification)', () => {

@@ -5,7 +5,7 @@ import { promisify } from 'util';
 import type { ClaudeEffort, CodexReasoning, Provider, SandboxSecuritySettings } from '../../../shared/types';
 import { DEFAULT_SANDBOX_SETTINGS } from '../../../shared/types';
 import { buildReasoningArgs, PROVIDER_CONFIGS, resolveProviderCommand } from '../providerConfig';
-import { CLAUDE_CODE_OAUTH_TOKEN_ENV } from '../../sessions/threadAuth';
+import { CLAUDE_CODE_OAUTH_TOKEN_ENV, CLAUDE_DISABLE_AUTO_MEMORY_ENV } from '../../sessions/threadAuth';
 import { eventLogger } from '../eventLog';
 import { AGENTOS_MCP_BEARER_TOKEN_ENV_VAR, getMcpAuthHeaders } from '../../mcp/mcpAuth';
 import { normalizeSubdir } from '../../../shared/utils/subdir';
@@ -416,7 +416,7 @@ export function buildDockerExecArgs(
       [PROVIDER_CONFIGS.claude.apiKeyEnvVar, opts.apiKey],
       [CLAUDE_CODE_OAUTH_TOKEN_ENV, opts.claudeOauthToken],
     ],
-    opts.extraEnv
+    { ...opts.extraEnv, ...CLAUDE_DISABLE_AUTO_MEMORY_ENV }
   );
   return wrapExec(threadId, command, prefixArgs, cliArgs, env, runOnHost);
 }

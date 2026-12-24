@@ -11,6 +11,9 @@ export const CODEX_OAUTH_TOKEN_URL = OAUTH.codex.tokenUrl;
 export const CODEX_OAUTH_CLIENT_ID = OAUTH.codex.clientId;
 export const CODEX_TOKEN_MAX_AGE_MS = 50 * 60 * 1000; // treat as stale after 50 minutes
 export const CLAUDE_CODE_OAUTH_TOKEN_ENV = 'CLAUDE_CODE_OAUTH_TOKEN';
+// Claude Code's built-in auto memory competes with agentos-memory, and is pooled across projects in
+// the sandbox because every container runs in /workspace. Set on every claude exec.
+export const CLAUDE_DISABLE_AUTO_MEMORY_ENV = { CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' };
 
 let cachedToken: { value: string; expiresAt: number } | null = null;
 

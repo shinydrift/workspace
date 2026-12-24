@@ -207,7 +207,7 @@ async function buildHybridResults(
          FROM chunks_fts
          JOIN chunks c ON c.id = chunks_fts.id
          WHERE chunks_fts MATCH ? AND c.model = ?${srcClause}${PROJECT_CLAUSE}
-         ORDER BY bm25_rank ASC LIMIT ?`;
+         ORDER BY bm25_rank DESC LIMIT ?`;
       let kwRows: KeywordRow[] = ftsQ
         ? (db.prepare(kwSql).all(ftsQ, provider.model, ...srcArgs, projectArg, limitN) as KeywordRow[])
         : [];
@@ -231,7 +231,7 @@ async function buildHybridResults(
        FROM chunks_fts
        JOIN chunks c ON c.id = chunks_fts.id
        WHERE chunks_fts MATCH ?${modelClause}${srcClause}${PROJECT_CLAUSE}
-       ORDER BY bm25_rank ASC LIMIT ?`;
+       ORDER BY bm25_rank DESC LIMIT ?`;
     let kwRows = db.prepare(ftsOnlySql).all(ftsQ, ...modelArgs, ...srcArgs, projectArg, limitN) as KeywordRow[];
     const ftsQOr = buildFtsQuery(query, true);
     if (kwRows.length === 0 && ftsQOr && ftsQOr !== ftsQ) {
