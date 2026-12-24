@@ -145,6 +145,7 @@
     "minimatch": "^11.0.1",
     "extract-zip": "npm:@electron-internal/extract-zip@^1.0.5",
     "@electron/asar": "^4.2.0",
+    "@electron/node-gyp": "10.2.0-electron.2",
     "esbuild": "^0.28.1",
     "@esbuild-kit/core-utils": {
       "esbuild": "^0.28.1"
