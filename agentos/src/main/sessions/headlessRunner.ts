@@ -178,6 +178,8 @@ export async function execHeadlessTurn(
   // opencode stores sessions under its config dir (bind-mounted per thread), so the captured id
   // stays valid across turns — pass it straight through with no stale-file pre-check.
   const opencodeSessionId = provider === 'opencode' ? thread.opencodeSessionId : undefined;
+  // Strands creates the session if the id is new and resumes it otherwise, so the thread id serves.
+  const strandsSessionId = provider === 'strands' ? threadId : undefined;
 
   // Pre-validate the session file exists before passing --resume. Without this, docker exec
   // runs a full Claude invocation that immediately exits with "No conversation found with
@@ -251,6 +253,7 @@ export async function execHeadlessTurn(
     geminiSessionId,
     piSessionId,
     opencodeSessionId,
+    strandsSessionId,
     systemPrompt,
     systemPromptSuffix,
     memoryMcpUrl,
@@ -335,6 +338,8 @@ export async function execHeadlessTurn(
         // the next turn resume from the last clean state instead.
         if (store.activeTurnProcs.get(threadId)?.proc === turnProc) {
           callbacks.persistSessionIds(threadId, outputBuffer);
+          // Strands doesn't print its session id, so record ours once a turn has been saved under it.
+          if (strandsSessionId && exitCode === 0) threadStore.updateThread(threadId, { strandsSessionId });
         }
         resolve();
       });

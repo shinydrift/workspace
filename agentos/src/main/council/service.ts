@@ -39,6 +39,7 @@ const PROVIDER_LABEL = {
   gemini: 'Gemini',
   pi: 'Pi',
   opencode: 'opencode',
+  strands: 'Strands',
 } satisfies Record<CouncilMember['provider'], string>;
 
 function memberLabel(m: CouncilMember): string {

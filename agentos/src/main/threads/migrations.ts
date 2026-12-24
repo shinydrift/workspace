@@ -538,6 +538,16 @@ CREATE INDEX idx_stb_thread_id ON slack_thread_bindings(thread_id);
       }
     },
   },
+  {
+    // `strands --session-id <id>` resume: recorded once a turn has succeeded under that id.
+    name: '0016_add_strands_session_id',
+    run: (db) => {
+      const cols = db.prepare(`PRAGMA table_info(threads)`).all() as { name: string }[];
+      if (!cols.some((c) => c.name === 'strands_session_id')) {
+        db.exec(`ALTER TABLE threads ADD COLUMN strands_session_id TEXT`);
+      }
+    },
+  },
 ];
 
 // Derived from THREADS_MIGRATIONS so the seeding branch never goes stale.

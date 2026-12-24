@@ -1,6 +1,12 @@
 import type { Provider, Thread } from '../../shared/types';
 
-type SessionIdField = 'claudeSessionId' | 'codexSessionId' | 'geminiSessionId' | 'piSessionId' | 'opencodeSessionId';
+type SessionIdField =
+  | 'claudeSessionId'
+  | 'codexSessionId'
+  | 'geminiSessionId'
+  | 'piSessionId'
+  | 'opencodeSessionId'
+  | 'strandsSessionId';
 
 // Where each harness records the session it can `--resume`.
 const SESSION_ID_FIELD: Record<Provider, SessionIdField> = {
@@ -10,6 +16,7 @@ const SESSION_ID_FIELD: Record<Provider, SessionIdField> = {
   gemini: 'geminiSessionId',
   pi: 'piSessionId',
   opencode: 'opencodeSessionId',
+  strands: 'strandsSessionId',
 };
 
 /**

@@ -35,7 +35,7 @@ RUN OS_CODENAME=$(. /etc/os-release && echo "${VERSION_CODENAME}") \
 # deliberately refresh the npm install layer during scheduled image rebuilds.
 ARG SANDBOX_IMAGE_INVALIDATION_KEY=initial
 RUN echo "Sandbox image invalidation: ${SANDBOX_IMAGE_INVALIDATION_KEY}" \
-    && npm install -g @anthropic-ai/claude-code@latest @openai/codex@latest @google/gemini-cli@latest @earendil-works/pi-coding-agent@latest opencode-ai@latest
+    && npm install -g @anthropic-ai/claude-code@latest @openai/codex@latest @google/gemini-cli@latest @earendil-works/pi-coding-agent@latest opencode-ai@latest @strands-agents/cli@latest
 
 COPY entrypoint.sh /usr/local/bin/agentos-entrypoint.sh
 RUN chmod +x /usr/local/bin/agentos-entrypoint.sh

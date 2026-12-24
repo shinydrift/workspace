@@ -236,6 +236,7 @@ export function buildDockerExecArgs(
     geminiSessionId?: string;
     piSessionId?: string;
     opencodeSessionId?: string;
+    strandsSessionId?: string;
     skipPermissions?: boolean;
     systemPrompt?: string | null;
     systemPromptSuffix?: string | null;
@@ -361,6 +362,34 @@ export function buildDockerExecArgs(
       ...modelArgs,
       ...(opts.opencodeSessionId ? ['--session', opts.opencodeSessionId] : []),
       prompt,
+    ];
+    return wrapExec(threadId, command, prefixArgs, cliArgs, env, runOnHost);
+  }
+
+  if (opts.provider === 'strands') {
+    // `--print` has no permission UI, so tools always run without asking.
+    const authHeaders = getMcpAuthHeaders();
+    const env = execEnv([[PROVIDER_CONFIGS.strands.apiKeyEnvVar, opts.apiKey]], opts.extraEnv);
+    const cliArgs = [
+      '--print',
+      ...modelArgs,
+      ...(opts.strandsSessionId ? ['--session-id', opts.strandsSessionId] : []),
+      // Strands keeps sessions and its own memory in the working directory by default. Move the
+      // sessions out of the user's repo, and leave memory to AgentOS.
+      '--set',
+      'session.dir="~/.strands/agentos-sessions"',
+      '--memory',
+      'off',
+      // Printed tool results carry no call id; running tools in order keeps each next to its call.
+      '--set',
+      'agentConfig.toolExecutor="sequential"',
+      ...mcpServers.flatMap(({ name, url }) => [
+        '--set',
+        `mcpServers.${name}=${JSON.stringify({ url, transport: 'streamable-http', headers: authHeaders, continueOnError: true })}`,
+      ]),
+      ...(opts.systemPrompt ? ['--instructions', opts.systemPrompt] : []),
+      '--prompt',
+      input,
     ];
     return wrapExec(threadId, command, prefixArgs, cliArgs, env, runOnHost);
   }

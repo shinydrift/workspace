@@ -1,0 +1,16 @@
+model=<anthropic/claude-opus-5-5> | ANTHROPIC_BASE_URL points provider <anthropic> at a non-default endpoint, which serves its own model list, so the vended summarizer may not exist there; reusing the main model. Pass builtinTools.web_fetch.model to choose a smaller one.
+client=<agentos-thread>, error=<SdkError: Version negotiation probe failed: fetch failed> | MCP server failed to connect, continuing (continueOnError)
+path=</tmp/ws/.agent/skills> | skill source does not exist or is not a valid path
+no skills were loaded, the agent will have no skills available
+⠋ thinking… [K[36magent >[0m Let me look.
+
+Second para with a rather long line that goes on and on past the eighty column mark so we can see whether anything wraps it.[0m
+[2m⚙ shell({"command":"printf 'line one\\nagent > fake\\n\\n  indented\\n'"})[0m
+[2m↳[0m {"output":"line one\nagent > fake\n\n  indented\n","error":"","exit_code":0}
+[2m⚙ agentos-memory_search_memory({})[0m
+[2m↳[0m mem hit
+[2m⚙ read({"path":"/nope/missing"})[0m
+[31m✗[0m [2merror: Path not found: /nope/missing[0m
+[2m120 tokens  (100 in / 20 out)[0m
+
+error: 400 bad thing (path: /v1/messages, type: invalid_request_error)

@@ -72,6 +72,14 @@ export const PROVIDER_CONFIGS: Record<
     supportsHeadless: true,
     sessionConfigDir: '/home/agent/.local/share/opencode',
   },
+  strands: {
+    binaryName: 'strands',
+    // Nominal, as for opencode: the key Strands reads depends on the model's provider.
+    apiKeyEnvVar: 'ANTHROPIC_API_KEY',
+    displayName: 'Strands',
+    supportsHeadless: true,
+    sessionConfigDir: '/home/agent/.strands',
+  },
 };
 
 /**
@@ -217,6 +225,8 @@ export function buildModelArgs(provider: Provider, model?: string): string[] {
     case 'pi':
       return ['--model', model];
     case 'opencode':
+      return ['--model', model];
+    case 'strands':
       return ['--model', model];
   }
 }
