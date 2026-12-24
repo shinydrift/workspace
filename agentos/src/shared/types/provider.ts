@@ -1,4 +1,4 @@
-export type Provider = 'claude' | 'claude-interactive' | 'codex' | 'gemini' | 'pi' | 'opencode';
+export type Provider = 'claude' | 'claude-interactive' | 'codex' | 'gemini' | 'pi' | 'opencode' | 'strands';
 
 export const PROVIDER_LABEL: Record<Provider, string> = {
   claude: 'Claude',
@@ -7,9 +7,10 @@ export const PROVIDER_LABEL: Record<Provider, string> = {
   gemini: 'Gemini',
   pi: 'Pi',
   opencode: 'opencode',
+  strands: 'Strands',
 };
 
-export const PROVIDERS: Provider[] = ['claude', 'claude-interactive', 'codex', 'gemini', 'pi', 'opencode'];
+export const PROVIDERS: Provider[] = ['claude', 'claude-interactive', 'codex', 'gemini', 'pi', 'opencode', 'strands'];
 
 // Backend = the API server the harness CLI talks to.
 // 'anthropic' | 'openai' | 'google' are the native defaults for each harness.
@@ -35,6 +36,8 @@ export const HARNESS_BACKENDS: Record<Provider, ProviderBackend[]> = {
   // from the environment, so it exposes no Backend column (single entry). Keys for whichever
   // provider the model targets are injected at launch (see threadStartConfig).
   opencode: ['anthropic'],
+  // Like opencode, Strands picks its upstream provider from the `provider/model` string.
+  strands: ['anthropic'],
 };
 
 // Native default backend per harness — used when backend is undefined.
@@ -45,6 +48,7 @@ export const DEFAULT_BACKEND: Record<Provider, ProviderBackend> = {
   gemini: 'google',
   pi: 'anthropic',
   opencode: 'anthropic',
+  strands: 'anthropic',
 };
 
 // Hardcoded model lists per provider, surfaced in the Provider Priority UI.
@@ -74,6 +78,17 @@ export const PROVIDER_MODELS: Record<Provider, string[]> = {
     'openai/gpt-5.5',
     'openai/gpt-5.4',
     'google/gemini-3-pro',
+  ],
+  // Strands also uses `provider/model`. With no model selected it runs its own default, Claude on
+  // Amazon Bedrock. Bedrock models sign in with AWS credentials rather than an AgentOS API key.
+  strands: [
+    'anthropic/claude-opus-5-5',
+    'anthropic/claude-sonnet-5-5',
+    'anthropic/claude-haiku-5-5',
+    'openai/gpt-6.2-sol',
+    'google/gemini-3.6-flash',
+    'bedrock/global.anthropic.claude-opus-5-5',
+    'bedrock/global.anthropic.claude-sonnet-5',
   ],
 };
 
@@ -114,6 +129,14 @@ export const MODEL_LABEL: Record<string, string> = {
   'openai/gpt-5.5': 'GPT-5.5',
   'openai/gpt-5.4': 'GPT-5.4',
   'google/gemini-3-pro': 'Gemini 3 Pro',
+  // Strands provider/model identifiers.
+  'anthropic/claude-opus-5-5': 'Opus 5.5',
+  'anthropic/claude-sonnet-5-5': 'Sonnet 5.5',
+  'anthropic/claude-haiku-5-5': 'Haiku 5.5',
+  'openai/gpt-6.2-sol': 'GPT-6.2 Sol',
+  'google/gemini-3.6-flash': 'Gemini 3.6 Flash',
+  'bedrock/global.anthropic.claude-opus-5-5': 'Opus 5.5 (Bedrock)',
+  'bedrock/global.anthropic.claude-sonnet-5': 'Sonnet 5 (Bedrock)',
 };
 
 // Models removed from new-selection menus but retained so saved app/project settings
@@ -208,6 +231,7 @@ const VALID_PROVIDERS: ReadonlySet<string> = new Set([
   'gemini',
   'pi',
   'opencode',
+  'strands',
 ]);
 const VALID_CLAUDE_EFFORT: ReadonlySet<string> = new Set(CLAUDE_EFFORT_VALUES);
 

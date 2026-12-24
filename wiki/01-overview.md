@@ -175,7 +175,7 @@ agentos/
 | Term | Definition |
 |---|---|
 | **Thread** | A single long-running conversation with an AI CLI. Each thread has its own Docker container, git worktree, PTY, and message log. |
-| **Provider** | The AI CLI harness backing a thread: `claude` (Claude Code headless), `claude-interactive` (Claude Code TUI), `codex` (OpenAI Codex), `gemini` (Google Gemini CLI), or `pi` (Pi coding agent). The `claude` and `codex` harnesses additionally have a configurable **backend** (`native` | `ollama` | `openrouter`) that routes API calls to a local or cloud-aggregator endpoint. |
+| **Provider** | The AI CLI harness backing a thread: `claude` (Claude Code headless), `claude-interactive` (Claude Code TUI), `codex` (OpenAI Codex), `gemini` (Google Gemini CLI), `pi` (Pi coding agent), or `strands` (Strands Agents CLI). The `claude` and `codex` harnesses additionally have a configurable **backend** (`native` | `ollama` | `openrouter`) that routes API calls to a local or cloud-aggregator endpoint. |
 | **Sandbox** | A Docker container that isolates the AI agent's filesystem and network access. Every thread always runs in a sandbox. |
 | **MCP (Model Context Protocol)** | A protocol that lets a running agent call tools exposed by an external server over HTTP. AgentOS runs several MCP servers (memory, Slack, execution log) that agents call at runtime. |
 | **Worktree** | A git worktree created from the project repo for each thread, giving each thread an isolated copy of the working tree. |

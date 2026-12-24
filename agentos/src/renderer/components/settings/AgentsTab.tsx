@@ -15,6 +15,7 @@ const PROVIDER_COMMAND_PROVIDERS: Array<{ provider: Provider; label: string; pla
   { provider: 'gemini', label: 'Gemini', placeholder: 'gemini' },
   { provider: 'pi', label: 'Pi', placeholder: 'pi' },
   { provider: 'opencode', label: 'opencode', placeholder: 'opencode' },
+  { provider: 'strands', label: 'Strands', placeholder: 'strands' },
 ];
 
 export function AgentsTab() {

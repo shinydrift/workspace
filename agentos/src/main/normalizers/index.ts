@@ -3,6 +3,7 @@ import { normalizeClaude, normalizeClaudeMessages } from './claude';
 import { normalizeCodex, normalizeCodexMessages } from './codex';
 import { normalizeGemini } from './gemini';
 import { normalizeOpencode } from './opencode';
+import { normalizeStrands } from './strands';
 import type { NormalizedMessageInput, NormalizedMessageResult, ProviderNormalizer } from './types';
 import { buildPlainTextResult } from './types';
 
@@ -14,6 +15,7 @@ const providerNormalizers: Partial<Record<Provider, ProviderNormalizer>> = {
   codex: normalizeCodex,
   gemini: normalizeGemini,
   opencode: normalizeOpencode,
+  strands: normalizeStrands,
 };
 
 export function normalizeMessage(input: NormalizedMessageInput): NormalizedMessageResult {

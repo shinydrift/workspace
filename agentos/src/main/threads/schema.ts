@@ -49,6 +49,7 @@ export const threads = sqliteTable(
     geminiSessionId: text('gemini_session_id'),
     piSessionId: text('pi_session_id'),
     opencodeSessionId: text('opencode_session_id'),
+    strandsSessionId: text('strands_session_id'),
     archivedAt: integer('archived_at'),
     agentRole: text('agent_role'),
     taskId: text('task_id'),

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import stripAnsi from 'strip-ansi';
 import type { Message, MessageContentBlock, Thread } from '../../shared/types';
+import { parseStrandsOutput } from '../../shared/strandsOutput';
 import {
   extractCodexStreamBlocks,
   extractGeminiStreamBlocks,
@@ -83,6 +84,8 @@ export function useMessages(thread: Thread | null): MessagesState {
   }, [threadId, isRunning]);
 
   const streamingBlocks = useMemo(() => {
+    // Strands marks its sections with escape codes, so it needs the raw text.
+    if (thread?.provider === 'strands') return parseStrandsOutput(streamingRaw).blocks;
     const cleaned = stripAnsi(streamingRaw).trim();
     if (!cleaned) return [];
     if (thread?.provider === 'codex') return extractCodexStreamBlocks(cleaned);

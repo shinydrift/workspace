@@ -56,6 +56,7 @@ export interface Thread {
   geminiSessionId?: string; // persisted session ID for gemini --resume
   piSessionId?: string; // persisted session ID for pi --session resume
   opencodeSessionId?: string; // persisted session ID (ses_…) for opencode --session resume
+  strandsSessionId?: string; // persisted session ID for strands --session-id resume
   archivedAt?: number; // set when thread is archived; worktree has been removed
   agentRole?: AgentRole; // kanban specialist role, if any
   taskId?: string; // kanban task this thread is currently working on

@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 
-const PROVIDERS: Provider[] = ['claude', 'claude-interactive', 'codex', 'gemini', 'pi', 'opencode'];
+const PROVIDERS: Provider[] = ['claude', 'claude-interactive', 'codex', 'gemini', 'pi', 'opencode', 'strands'];
 
 interface Props {
   provider: Provider;

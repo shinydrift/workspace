@@ -79,6 +79,7 @@ const SESSION_FIELDS: Array<[Provider, keyof Thread]> = [
   ['gemini', 'geminiSessionId'],
   ['pi', 'piSessionId'],
   ['opencode', 'opencodeSessionId'],
+  ['strands', 'strandsSessionId'],
 ];
 
 for (const [provider, field] of SESSION_FIELDS) {

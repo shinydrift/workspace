@@ -8,6 +8,8 @@ const READY_PATTERNS: Record<Provider, RegExp> = {
   pi: /(?:^|\r?\n)(?:>|pi>|\$)\s*$/m,
   // opencode runs headless (`opencode run`), so this prompt signal is a defensive fallback only.
   opencode: /(?:^|\r?\n)(?:>|opencode>|\$)\s*$/m,
+  // Strands also runs headless (`strands --print`).
+  strands: /(?:^|\r?\n)(?:>|\$)\s*$/m,
 };
 
 export function isCliReady(provider: Provider, output: string): boolean {
