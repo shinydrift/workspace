@@ -476,6 +476,8 @@ The `GraphQueryEngine` performs BFS traversal up to 2 hops: given a query and to
 
 Running agents access memory via the `agentos-memory` MCP server (dynamic port). The URL is injected at thread-start via the MCP client config (for Claude: `-c mcp_servers.agentos-memory.url=...`; for Codex/Gemini: a JSON config file passed via `--mcp-config`). The system prompt instructs agents to invoke the `/memory-search` skill instead of calling `memory_search`, `code_search`, or `memory_graph_query` directly — the skill delegates to an Explore subagent that runs all three in parallel, keeping the main context clean and improving result quality.
 
+Interactive threads (in-app and Slack) get `/memory-search` as step 1 of their posting workflow; automations do not. Claude Code's own auto memory (`~/.claude/projects/<cwd>/memory/`) is disabled on every Claude exec via `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`, so `agentos-memory` is the only memory agents read and write.
+
 - Call `memory_search` before answering questions that may have prior context.
 - Call `memory_save` when discovering durable knowledge (architecture decisions, deploy steps, conventions).
 - Call `memory_save_chunk(summary, text, project_id, thread_id)` to persist a distilled chunk directly to the search index with embeddings. Returns a `chunk_id`. Use for decisions made, bugs fixed, code produced.

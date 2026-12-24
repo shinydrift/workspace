@@ -142,6 +142,12 @@ export function buildHeadlessSystemPrompt(input: HeadlessPromptInput): HeadlessP
   // mrkdwn by hand would render bold as italic and flatten lists in the Thread view.
   const markdownGuide = `\nFormat messages with standard Markdown — it renders in the Thread view and is auto-converted for Slack.`;
 
+  // First step of both interactive workflows. It has to live in the numbered list: agents follow the
+  // list and skip the standalone memory section above it.
+  const memoryFirstStep =
+    `1. Unless the message is a greeting, a status ping, or a slash command, invoke /memory-search first — before planning, asking for clarification, or answering. ` +
+    `It runs in a subagent. Use what it finds in your plan or answer. If the memory tools are unavailable, continue without it.\n`;
+
   if (useHeadless) {
     let postingPrompt: string | null = null;
     if (!slackCtx && !agentRole) {
@@ -160,12 +166,13 @@ export function buildHeadlessSystemPrompt(input: HeadlessPromptInput): HeadlessP
         `- upload_file(thread_id, file_path, filename?, initial_comment?, turn_id?): attach a file. file_path MUST be an absolute path under /workspace/.agentos/uploads/ — write outbound files there. Paths outside that folder are rejected.\n` +
         `Always pass the value of AGENTOS_THREAD_ID as thread_id.\n` +
         `\nWorkflow:\n` +
-        `1. If the request is ambiguous or missing information needed to form a plan, call ask_clarification first and stop — the user will reply.\n` +
-        `2. For coding or implementation tasks where you can form a plan: call post_update with your plan first, then call ask_clarification to get explicit approval before writing or modifying any code. Only proceed after the user confirms.\n` +
-        `3. For non-coding tasks (research, analysis, answering questions): call post_update with a brief plan, proceed, then call post_update with your final result.\n` +
-        `4. For conversational messages (greetings, questions, short answers): call post_update once with your response.\n` +
-        `5. NEVER respond with plain text output — ALL responses must go through post_update or ask_clarification.\n` +
-        `6. For skill-based or multi-step tasks: delegate the work to a subagent via the Agent tool, then call post_update with the returned findings.\n` +
+        memoryFirstStep +
+        `2. If the request is ambiguous or missing information needed to form a plan, call ask_clarification first and stop — the user will reply.\n` +
+        `3. For coding or implementation tasks where you can form a plan: call post_update with your plan first, then call ask_clarification to get explicit approval before writing or modifying any code. Only proceed after the user confirms.\n` +
+        `4. For non-coding tasks (research, analysis, answering questions): call post_update with a brief plan, proceed, then call post_update with your final result.\n` +
+        `5. For conversational messages (greetings, questions, short answers): call post_update once with your response.\n` +
+        `6. NEVER respond with plain text output — ALL responses must go through post_update or ask_clarification.\n` +
+        `7. For skill-based or multi-step tasks: delegate the work to a subagent via the Agent tool, then call post_update with the returned findings.\n` +
         `\nFormat messages with standard Markdown.\n` +
         `\nOnly posts you make via these tools appear in the Thread view — your stdout is not forwarded.`;
     } else if (slackCtx?.threadTs && agentRole === 'task-main') {
@@ -196,12 +203,13 @@ export function buildHeadlessSystemPrompt(input: HeadlessPromptInput): HeadlessP
         `- upload_file(thread_id, file_path, filename?, initial_comment?, turn_id?): attach a file. file_path MUST be an absolute path under /workspace/.agentos/uploads/ — write outbound files there (same folder inbound attachments land in). Paths outside that folder are rejected.\n` +
         `Always pass the value of AGENTOS_THREAD_ID as thread_id.\n` +
         `\nWorkflow:\n` +
-        `1. If the request is ambiguous or missing information needed to form a plan, call ask_clarification first and stop — the user will reply.\n` +
-        `2. For coding or implementation tasks where you can form a plan: call post_update with your plan first, then call ask_clarification to get explicit approval before writing or modifying any code. Only proceed after the user confirms.\n` +
-        `3. For non-coding tasks (research, analysis, answering questions): call post_update with a brief plan, proceed, then call post_update with your final result.\n` +
-        `4. For conversational messages (greetings, questions, short answers): call post_update once with your response.\n` +
-        `5. NEVER respond with plain text output — ALL responses must go through post_update or ask_clarification.\n` +
-        `6. For skill-based or multi-step tasks: delegate the work to a subagent via the Agent tool, then call post_update with the returned findings.\n` +
+        memoryFirstStep +
+        `2. If the request is ambiguous or missing information needed to form a plan, call ask_clarification first and stop — the user will reply.\n` +
+        `3. For coding or implementation tasks where you can form a plan: call post_update with your plan first, then call ask_clarification to get explicit approval before writing or modifying any code. Only proceed after the user confirms.\n` +
+        `4. For non-coding tasks (research, analysis, answering questions): call post_update with a brief plan, proceed, then call post_update with your final result.\n` +
+        `5. For conversational messages (greetings, questions, short answers): call post_update once with your response.\n` +
+        `6. NEVER respond with plain text output — ALL responses must go through post_update or ask_clarification.\n` +
+        `7. For skill-based or multi-step tasks: delegate the work to a subagent via the Agent tool, then call post_update with the returned findings.\n` +
         markdownGuide +
         `\nOnly posts you make via these tools appear in the Thread view and Slack — your stdout is not forwarded.`;
       extraEnv = { ...(extraEnv ?? {}), SLACK_CHANNEL_ID: slackCtx.channelId, SLACK_THREAD_TS: slackCtx.threadTs };

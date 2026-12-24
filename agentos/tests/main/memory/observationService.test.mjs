@@ -81,11 +81,6 @@ function buildFtsQuery(raw) {
   return tokens.map((t) => `"${t.replaceAll('"', '')}"`).join(' AND ');
 }
 
-function bm25RankToScore(rank) {
-  const r = Number.isFinite(rank) ? Math.max(0, rank) : 999;
-  return 1 / (1 + r);
-}
-
 function searchObservations(db, projectId, query, topK = 10) {
   const ftsQ = buildFtsQuery(query);
   if (!ftsQ) return [];
@@ -99,7 +94,7 @@ function searchObservations(db, projectId, query, topK = 10) {
        JOIN observations o ON o.id = observations_fts.id
        JOIN entities e ON e.id = o.entity_id
        WHERE observations_fts MATCH ? AND o.project_id = ?
-       ORDER BY bm25_rank ASC LIMIT ?`
+       ORDER BY bm25_rank DESC LIMIT ?`
     )
     .all(ftsQ, projectId, topK * 2);
 
@@ -112,7 +107,7 @@ function searchObservations(db, projectId, query, topK = 10) {
       entityType: r.entity_type,
       observationId: r.obs_id,
       text: r.obs_text,
-      score: bm25RankToScore(r.bm25_rank),
+      score: r.bm25_rank / rows[0].bm25_rank,
       createdAt: r.created_at,
     }))
     .slice(0, topK);

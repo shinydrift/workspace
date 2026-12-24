@@ -1,6 +1,6 @@
 import type { ClaudeEffort, Provider } from '../../../shared/types';
 import { PROVIDER_CONFIGS, resolveProviderCommand } from '../../utils/providerConfig';
-import { CLAUDE_CODE_OAUTH_TOKEN_ENV } from '../threadAuth';
+import { CLAUDE_CODE_OAUTH_TOKEN_ENV, CLAUDE_DISABLE_AUTO_MEMORY_ENV } from '../threadAuth';
 import { getMcpAuthHeaders } from '../../mcp/mcpAuth';
 
 // Builds the `docker exec` args to launch claude inside the per-thread container
@@ -103,6 +103,7 @@ export function buildClaudeInteractiveArgs(opts: ClaudeInteractiveArgsOpts): {
     ...(opts.apiKey ? { [PROVIDER_CONFIGS.claude.apiKeyEnvVar]: opts.apiKey } : {}),
     ...(opts.claudeOauthToken ? { [CLAUDE_CODE_OAUTH_TOKEN_ENV]: opts.claudeOauthToken } : {}),
     ...(opts.extraEnv ?? {}),
+    ...CLAUDE_DISABLE_AUTO_MEMORY_ENV,
   };
 
   if (opts.runOnHost) {
