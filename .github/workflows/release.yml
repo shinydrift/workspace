@@ -16,7 +16,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version-file: agentos/.node-version
           cache: npm
           cache-dependency-path: agentos/package-lock.json
 

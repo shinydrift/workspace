@@ -17,8 +17,8 @@
 | Requirement | Minimum version | Notes |
 |---|---|---|
 | macOS | 12 (Monterey) | Primary development platform; Electron's APIs for `app.getPath('home')` are macOS-specific |
-| Node.js | 20 LTS | The sandbox Dockerfile also uses `node:slim` (Node 20) |
-| npm | 10+ | Ships with Node 20 |
+| Node.js | 22.22.2+ | The sandbox Dockerfile also uses `node:slim` |
+| npm | 10+ | Ships with Node 22 |
 | Docker Desktop | Latest stable | Must be running before starting any thread; install from docker.com |
 | Git | Any modern | Git worktrees require git ≥ 2.15 |
 | Claude Code CLI | Latest | `npm install -g @anthropic-ai/claude-code`; must be logged in with `claude auth login` |
