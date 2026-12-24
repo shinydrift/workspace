@@ -22,7 +22,7 @@ function buildBackendEnv(provider, backend, baseUrl, apiKey) {
   if (effectiveBackend === 'ollama') {
     const url = (baseUrl?.replace(/\/$/, '')) || OLLAMA_DEFAULT_BASE_URL;
     if (provider === 'claude') return { ANTHROPIC_BASE_URL: url, ANTHROPIC_AUTH_TOKEN: 'ollama' };
-    if (provider === 'codex') return { OPENAI_BASE_URL: `${url}/v1`, OPENAI_API_KEY: 'ollama' };
+    if (provider === 'codex') return { OPENAI_BASE_URL: `${url}/v1`, CODEX_API_KEY: 'ollama' };
   }
   if (effectiveBackend === 'openrouter') {
     if (provider === 'claude') {
@@ -33,7 +33,7 @@ function buildBackendEnv(provider, backend, baseUrl, apiKey) {
       };
     }
     if (provider === 'codex') {
-      return { OPENAI_BASE_URL: `${OPENROUTER_BASE_URL}/v1`, OPENAI_API_KEY: apiKey ?? '' };
+      return { OPENAI_BASE_URL: `${OPENROUTER_BASE_URL}/v1`, CODEX_API_KEY: apiKey ?? '' };
     }
   }
   return {};
@@ -49,7 +49,7 @@ const PROVIDER_CONFIGS = {
   },
   codex: {
     binaryName: 'codex',
-    apiKeyEnvVar: 'OPENAI_API_KEY',
+    apiKeyEnvVar: 'CODEX_API_KEY',
     displayName: 'Codex',
     supportsHeadless: true,
     sessionConfigDir: '/home/agent/.codex',
@@ -128,8 +128,8 @@ test('claude uses ANTHROPIC_API_KEY env var', () => {
   assert.equal(PROVIDER_CONFIGS.claude.apiKeyEnvVar, 'ANTHROPIC_API_KEY');
 });
 
-test('codex uses OPENAI_API_KEY env var', () => {
-  assert.equal(PROVIDER_CONFIGS.codex.apiKeyEnvVar, 'OPENAI_API_KEY');
+test('codex uses CODEX_API_KEY env var', () => {
+  assert.equal(PROVIDER_CONFIGS.codex.apiKeyEnvVar, 'CODEX_API_KEY');
 });
 
 test('gemini uses GOOGLE_API_KEY env var', () => {
@@ -283,7 +283,7 @@ test('buildBackendEnv claude+ollama uses custom baseUrl', () => {
 test('buildBackendEnv codex+ollama appends /v1 to URL', () => {
   const env = buildBackendEnv('codex', 'ollama', undefined, undefined);
   assert.equal(env.OPENAI_BASE_URL, 'http://localhost:11434/v1');
-  assert.equal(env.OPENAI_API_KEY, 'ollama');
+  assert.equal(env.CODEX_API_KEY, 'ollama');
 });
 
 test('buildBackendEnv codex+ollama custom URL appends /v1 and strips trailing slash', () => {
@@ -306,7 +306,7 @@ test('buildBackendEnv claude+openrouter uses empty string when key missing', () 
 test('buildBackendEnv codex+openrouter sets OPENAI vars', () => {
   const env = buildBackendEnv('codex', 'openrouter', undefined, 'sk-or-v1-x');
   assert.equal(env.OPENAI_BASE_URL, 'https://openrouter.ai/api/v1');
-  assert.equal(env.OPENAI_API_KEY, 'sk-or-v1-x');
+  assert.equal(env.CODEX_API_KEY, 'sk-or-v1-x');
 });
 
 // ── resolveProviderCommand ──────────────────────────────────────────────────────

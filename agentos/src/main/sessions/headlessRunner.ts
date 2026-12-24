@@ -264,6 +264,7 @@ export async function execHeadlessTurn(
     model,
     effort,
     reasoning,
+    codexBaseUrl: launchMode?.hostEnv.OPENAI_BASE_URL,
     runOnHost,
     providerCommandOverrides: settings.agents.commandOverrides,
   });

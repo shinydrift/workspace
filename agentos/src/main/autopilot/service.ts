@@ -213,6 +213,7 @@ export class ProviderAutopilotAdapter implements AutopilotAdapter {
       model,
       effort,
       reasoning,
+      codexBaseUrl: params.hostEnv.OPENAI_BASE_URL,
       claudeOauthToken,
       extraEnv: runOnHost ? params.hostEnv : undefined,
       runOnHost,
