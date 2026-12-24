@@ -18,7 +18,7 @@ const PROVIDER_CONFIGS = {
   },
   codex: {
     binaryName: 'codex',
-    apiKeyEnvVar: 'OPENAI_API_KEY',
+    apiKeyEnvVar: 'CODEX_API_KEY',
     supportsHeadless: true,
     sessionConfigDir: '/home/agent/.codex',
   },
@@ -298,7 +298,7 @@ test('buildDockerRunArgs: api key passed as env var for claude', () => {
 
 test('buildDockerRunArgs: api key passed as env var for codex', () => {
   const { args } = buildDockerRunArgs('t1', '/workspace', 'agentos-sandbox:latest', 'codex', 'sk-openai-key');
-  assert.ok(args.includes('OPENAI_API_KEY=sk-openai-key'));
+  assert.ok(args.includes('CODEX_API_KEY=sk-openai-key'));
 });
 
 test('buildDockerRunArgs: api key passed as env var for gemini', () => {

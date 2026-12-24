@@ -170,6 +170,7 @@ export class StageWorkerService {
       model: effectiveModel,
       effort: opts.effort,
       reasoning: opts.reasoning,
+      codexBaseUrl: hostEnv.OPENAI_BASE_URL,
       skipPermissions: true,
       apiKey,
       claudeOauthToken,

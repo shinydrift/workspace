@@ -247,6 +247,8 @@ export function buildDockerExecArgs(
     model?: string;
     effort?: ClaudeEffort;
     reasoning?: CodexReasoning;
+    /** Codex only: API base URL when the thread is routed to a non-OpenAI backend. */
+    codexBaseUrl?: string;
     outputFormat?: 'text' | 'stream-json';
     extraEnv?: Record<string, string>;
     /** Run the CLI directly on the host instead of `docker exec` into the container. */
@@ -279,6 +281,8 @@ export function buildDockerExecArgs(
       '--skip-git-repo-check',
       ...(skipPermissions ? ['--dangerously-bypass-approvals-and-sandbox'] : []),
       ...mcpFlags,
+      // Current Codex releases ignore the OPENAI_BASE_URL env var; older ones ignore this key.
+      ...(opts.codexBaseUrl ? ['-c', `openai_base_url="${opts.codexBaseUrl}"`] : []),
     ];
     const subcommand = opts.codexSessionId ? ['exec', 'resume', opts.codexSessionId, prompt] : ['exec', prompt];
     const reasoningArgs = buildReasoningArgs(opts.reasoning);

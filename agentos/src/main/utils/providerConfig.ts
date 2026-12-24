@@ -43,7 +43,8 @@ export const PROVIDER_CONFIGS: Record<
   },
   codex: {
     binaryName: 'codex',
-    apiKeyEnvVar: 'OPENAI_API_KEY',
+    // `codex exec` ignores OPENAI_API_KEY in current releases and exits with "Not logged in".
+    apiKeyEnvVar: 'CODEX_API_KEY',
     displayName: 'Codex',
     supportsHeadless: true,
     sessionConfigDir: '/home/agent/.codex',
@@ -172,7 +173,7 @@ export function buildBackendEnv(
     if (provider === 'codex') {
       return {
         OPENAI_BASE_URL: `${url}/v1`,
-        OPENAI_API_KEY: 'ollama',
+        CODEX_API_KEY: 'ollama',
       };
     }
     throw new Error(`buildBackendEnv: unsupported provider "${provider}" for backend "ollama"`);
@@ -190,7 +191,7 @@ export function buildBackendEnv(
     if (provider === 'codex') {
       return {
         OPENAI_BASE_URL: `${OPENROUTER_BASE_URL}/v1`,
-        OPENAI_API_KEY: apiKey ?? '',
+        CODEX_API_KEY: apiKey ?? '',
       };
     }
     throw new Error(`buildBackendEnv: unsupported provider "${provider}" for backend "openrouter"`);

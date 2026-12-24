@@ -123,6 +123,7 @@ export class CouncilChildThreadService {
       model: opts.member.model,
       effort: isClaudeFamily ? opts.member.effort : undefined,
       reasoning: opts.member.provider === 'codex' ? opts.member.reasoning : undefined,
+      codexBaseUrl: hostEnv.OPENAI_BASE_URL,
       skipPermissions: true,
       apiKey,
       claudeOauthToken,
