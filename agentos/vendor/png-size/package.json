@@ -1,0 +1,6 @@
+{
+  "name": "@agentos/png-size",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js"
+}
