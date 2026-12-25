@@ -22,7 +22,7 @@ AI coding assistants are powerful but stateless and isolated by default. AgentOS
 ## Capabilities
 
 ### Multi-Provider Threads
-Choose a harness — the AI CLI that runs inside the container: **Claude Code**, **claude-interactive** (Claude TUI), **OpenAI Codex**, **Google Gemini CLI**, the **Pi coding agent** (an alternative Claude-based CLI), or **Strands** (`provider/model` strings, including Amazon Bedrock). Switch per-project via config file or UI. The underlying API provider (Anthropic, OpenAI, Google, **Ollama** for local models, or **OpenRouter**) is configured independently.
+Choose a harness — the AI CLI that runs inside the container: **Claude Code**, **OpenAI Codex**, **Google Gemini CLI**, the **Pi coding agent** (an alternative Claude-based CLI), or **Strands** (`provider/model` strings, including Amazon Bedrock). Switch per-project via config file or UI. The underlying API provider (Anthropic, OpenAI, Google, **Ollama** for local models, or **OpenRouter**) is configured independently.
 
 ### Docker Sandbox
 Every thread runs in an isolated `agentos-session-<id>` container. Configure capabilities, network mode, memory limits, and PIDs per project. An optional host-side HTTP/HTTPS filtering proxy enforces a domain allowlist — no container root or `NET_ADMIN` required.

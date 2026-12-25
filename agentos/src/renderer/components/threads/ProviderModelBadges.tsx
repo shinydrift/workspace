@@ -11,14 +11,13 @@ import {
   PROVIDER_BACKEND_LABEL,
   PROVIDER_LABEL,
   PROVIDER_MODELS,
+  PROVIDERS,
   type ClaudeEffort,
   type CodexReasoning,
 } from '../../../shared/types/provider';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-
-const PROVIDERS: Provider[] = ['claude', 'claude-interactive', 'codex', 'gemini', 'pi', 'opencode', 'strands'];
 
 interface Props {
   provider: Provider;
