@@ -383,6 +383,9 @@ export function buildDockerExecArgs(
       // Printed tool results carry no call id; running tools in order keeps each next to its call.
       '--set',
       'agentConfig.toolExecutor="sequential"',
+      // Strands adds Google Search to every Gemini request. Free-tier keys have no quota for it, so
+      // Google refuses the whole request with a 429.
+      ...(opts.model?.startsWith('google/') ? ['--set', 'agentConfig.builtinTools.web_search=false'] : []),
       ...mcpServers.flatMap(({ name, url }) => [
         '--set',
         `mcpServers.${name}=${JSON.stringify({ url, transport: 'streamable-http', headers: authHeaders, continueOnError: true })}`,
