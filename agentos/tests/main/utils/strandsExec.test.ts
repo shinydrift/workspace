@@ -58,9 +58,7 @@ test('strands: Google Search is off for Gemini models only', () => {
   assert.ok(!build({ model: 'anthropic/claude-opus-5-5' }).args.includes(noSearch));
 });
 
-test('strands: background work is off, so a turn ends with its answer', () => {
+test('strands: background work has a time limit, so a stalled subagent cannot hold a turn open', () => {
   const { args } = build();
-  for (const setting of ['agentConfig.builtinTools.subagent=false', 'agentConfig.backgroundTasks=false']) {
-    assert.equal(args[args.indexOf(setting) - 1], '--set');
-  }
+  assert.equal(args[args.indexOf('agentConfig.backgroundTasks.timeout=600000') - 1], '--set');
 });

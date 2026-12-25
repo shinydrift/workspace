@@ -12,6 +12,8 @@ import { normalizeSubdir } from '../../../shared/utils/subdir';
 
 const execFileAsync = promisify(execFile);
 
+const STRANDS_BACKGROUND_TIMEOUT_MS = 10 * 60_000;
+
 export interface DockerArgs {
   command: string;
   args: string[];
@@ -383,12 +385,10 @@ export function buildDockerExecArgs(
       // Printed tool results carry no call id; running tools in order keeps each next to its call.
       '--set',
       'agentConfig.toolExecutor="sequential"',
-      // `--print` doesn't exit until background work ends, so a stalled task keeps the turn open after
-      // the answer is posted. Subagents always run in the background; other tools can choose to.
+      // `--print` doesn't exit until background work (always the case for subagents) ends, and Strands
+      // sets no limit by default, so a stalled one would keep the turn open forever.
       '--set',
-      'agentConfig.builtinTools.subagent=false',
-      '--set',
-      'agentConfig.backgroundTasks=false',
+      `agentConfig.backgroundTasks.timeout=${STRANDS_BACKGROUND_TIMEOUT_MS}`,
       // Strands adds Google Search to every Gemini request. Free-tier keys have no quota for it, so
       // Google refuses the whole request with a 429.
       ...(opts.model?.startsWith('google/') ? ['--set', 'agentConfig.builtinTools.web_search=false'] : []),
