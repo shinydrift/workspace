@@ -13,6 +13,7 @@ import {
   SANDBOX_IMAGE_REBUILD_INTERVAL_MS,
 } from './imageInvalidation';
 import {
+  addProviderCliInstall,
   ensureProjectDockerfile,
   computeProjectDockerfileHash,
   sanitizeDockerNameSegment,
@@ -106,10 +107,24 @@ export async function ensureThreadImages(params: {
     globalDockerfileWatcherRef,
   } = params;
 
-  const sandboxHash = crypto.createHash('sha256').update(fs.readFileSync(globalDockerfilePath, 'utf8')).digest('hex');
+  const { binaryName, npmPackage } = PROVIDER_CONFIGS[provider];
+  const globalImageAlreadyBuilt = await isImageBuilt(GLOBAL_IMAGE_NAME);
+  const originalDockerfile = fs.readFileSync(globalDockerfilePath, 'utf8');
+  let dockerfile = originalDockerfile;
+  const withProviderCli = addProviderCliInstall(originalDockerfile, npmPackage);
+  if (withProviderCli && !(globalImageAlreadyBuilt && (await imageHasBinary(GLOBAL_IMAGE_NAME, binaryName)))) {
+    // The build below picks this edit up; stop the watcher from starting a second one. It is
+    // recreated after the build.
+    globalDockerfileWatcherRef.current?.close();
+    globalDockerfileWatcherRef.current = null;
+    dockerfile = withProviderCli;
+    fs.writeFileSync(globalDockerfilePath, dockerfile);
+    eventLogger.info('docker', 'Added missing provider CLI to Dockerfile.sandbox', { provider, npmPackage });
+  }
+
+  const sandboxHash = crypto.createHash('sha256').update(dockerfile).digest('hex');
   const meta = getStore().get('meta');
   const storedSandboxHash = meta.sandboxImageHash;
-  const globalImageAlreadyBuilt = await isImageBuilt(GLOBAL_IMAGE_NAME);
   const rebuildDecision = shouldForceSandboxImageRebuild({
     sandboxHash,
     storedSandboxHash,
@@ -149,6 +164,10 @@ export async function ensureThreadImages(params: {
   await ensureImageBuilt(GLOBAL_IMAGE_NAME, globalDockerfilePath, undefined, {
     forceRebuild: forceGlobalRebuild,
     buildArgs: forceGlobalRebuild ? getSandboxImageInvalidationBuildArgs() : undefined,
+  }).catch((err: unknown) => {
+    // Don't leave a step that can't build in the file: it would break every other provider too.
+    if (dockerfile !== originalDockerfile) fs.writeFileSync(globalDockerfilePath, originalDockerfile);
+    throw err;
   });
 
   if (

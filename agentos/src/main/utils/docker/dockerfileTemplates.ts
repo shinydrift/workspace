@@ -40,6 +40,25 @@ export function ensureGlobalDockerfile(bundledDockerfilePath: string): string {
   return path.join(agentosDir, 'Dockerfile.sandbox');
 }
 
+/**
+ * Appends an install step for a provider CLI to a Dockerfile.sandbox seeded before AgentOS shipped
+ * that provider. Everything already in the file is kept. Returns null when there is nothing to add:
+ * the package is already mentioned, or the file doesn't install its CLIs with npm.
+ */
+export function addProviderCliInstall(dockerfile: string, npmPackage: string): string | null {
+  if (dockerfile.includes(npmPackage) || !dockerfile.includes('npm install -g')) return null;
+  const lastUser = [...dockerfile.matchAll(/^\s*USER\s+(\S+)/gim)].at(-1)?.[1];
+  return [
+    dockerfile.trimEnd(),
+    '',
+    '# Added by AgentOS',
+    ...(lastUser ? ['USER root'] : []),
+    `RUN npm install -g ${npmPackage}@latest`,
+    ...(lastUser ? [`USER ${lastUser}`] : []),
+    '',
+  ].join('\n');
+}
+
 export function computeProjectDockerfileHash(
   projectDockerfilePath: string,
   globalImageId: string | null
