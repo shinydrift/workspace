@@ -383,6 +383,12 @@ export function buildDockerExecArgs(
       // Printed tool results carry no call id; running tools in order keeps each next to its call.
       '--set',
       'agentConfig.toolExecutor="sequential"',
+      // `--print` doesn't exit until background work ends, so a stalled task keeps the turn open after
+      // the answer is posted. Subagents always run in the background; other tools can choose to.
+      '--set',
+      'agentConfig.builtinTools.subagent=false',
+      '--set',
+      'agentConfig.backgroundTasks=false',
       // Strands adds Google Search to every Gemini request. Free-tier keys have no quota for it, so
       // Google refuses the whole request with a 429.
       ...(opts.model?.startsWith('google/') ? ['--set', 'agentConfig.builtinTools.web_search=false'] : []),

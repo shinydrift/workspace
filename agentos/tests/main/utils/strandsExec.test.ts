@@ -57,3 +57,10 @@ test('strands: Google Search is off for Gemini models only', () => {
   assert.equal(args[args.indexOf(noSearch) - 1], '--set');
   assert.ok(!build({ model: 'anthropic/claude-opus-5-5' }).args.includes(noSearch));
 });
+
+test('strands: background work is off, so a turn ends with its answer', () => {
+  const { args } = build();
+  for (const setting of ['agentConfig.builtinTools.subagent=false', 'agentConfig.backgroundTasks=false']) {
+    assert.equal(args[args.indexOf(setting) - 1], '--set');
+  }
+});
