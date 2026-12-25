@@ -50,3 +50,10 @@ test('strands: AgentOS MCP servers are passed inline with their auth header', ()
   assert.equal(server.url, 'http://127.0.0.1:1/mcp');
   assert.match(server.headers.Authorization, /^Bearer ./);
 });
+
+test('strands: Google Search is off for Gemini models only', () => {
+  const noSearch = 'agentConfig.builtinTools.web_search=false';
+  const { args } = build({ model: 'google/gemini-3.6-flash' });
+  assert.equal(args[args.indexOf(noSearch) - 1], '--set');
+  assert.ok(!build({ model: 'anthropic/claude-opus-5-5' }).args.includes(noSearch));
+});
