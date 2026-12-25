@@ -21,6 +21,8 @@ export const PROVIDER_CONFIGS: Record<
   Provider,
   {
     binaryName: string;
+    /** npm package that provides the binary in the sandbox image. */
+    npmPackage: string;
     apiKeyEnvVar: string;
     displayName: string;
     supportsHeadless: boolean;
@@ -29,6 +31,7 @@ export const PROVIDER_CONFIGS: Record<
 > = {
   claude: {
     binaryName: 'claude',
+    npmPackage: '@anthropic-ai/claude-code',
     apiKeyEnvVar: 'ANTHROPIC_API_KEY',
     displayName: 'Claude',
     supportsHeadless: true,
@@ -36,6 +39,7 @@ export const PROVIDER_CONFIGS: Record<
   },
   'claude-interactive': {
     binaryName: 'claude',
+    npmPackage: '@anthropic-ai/claude-code',
     apiKeyEnvVar: 'ANTHROPIC_API_KEY',
     displayName: 'Claude (interactive)',
     supportsHeadless: true,
@@ -43,6 +47,7 @@ export const PROVIDER_CONFIGS: Record<
   },
   codex: {
     binaryName: 'codex',
+    npmPackage: '@openai/codex',
     // `codex exec` ignores OPENAI_API_KEY in current releases and exits with "Not logged in".
     apiKeyEnvVar: 'CODEX_API_KEY',
     displayName: 'Codex',
@@ -51,6 +56,7 @@ export const PROVIDER_CONFIGS: Record<
   },
   gemini: {
     binaryName: 'gemini',
+    npmPackage: '@google/gemini-cli',
     apiKeyEnvVar: 'GOOGLE_API_KEY',
     displayName: 'Gemini',
     supportsHeadless: true,
@@ -58,6 +64,7 @@ export const PROVIDER_CONFIGS: Record<
   },
   pi: {
     binaryName: 'pi',
+    npmPackage: '@earendil-works/pi-coding-agent',
     apiKeyEnvVar: 'ANTHROPIC_API_KEY',
     displayName: 'Pi',
     supportsHeadless: true,
@@ -65,6 +72,7 @@ export const PROVIDER_CONFIGS: Record<
   },
   opencode: {
     binaryName: 'opencode',
+    npmPackage: 'opencode-ai',
     // Nominal key var (used for the "requires a key" message); opencode reads whichever
     // provider key its model targets from the env — all available keys are injected at launch.
     apiKeyEnvVar: 'ANTHROPIC_API_KEY',
@@ -74,6 +82,7 @@ export const PROVIDER_CONFIGS: Record<
   },
   strands: {
     binaryName: 'strands',
+    npmPackage: '@strands-agents/cli',
     // Nominal, as for opencode: the key Strands reads depends on the model's provider.
     apiKeyEnvVar: 'ANTHROPIC_API_KEY',
     displayName: 'Strands',
