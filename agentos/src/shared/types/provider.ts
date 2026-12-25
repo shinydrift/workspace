@@ -10,7 +10,9 @@ export const PROVIDER_LABEL: Record<Provider, string> = {
   strands: 'Strands',
 };
 
-export const PROVIDERS: Provider[] = ['claude', 'claude-interactive', 'codex', 'gemini', 'pi', 'opencode', 'strands'];
+// 'claude-interactive' is no longer offered for new selections, but existing threads and saved settings
+// (and imported external Claude sessions) still run on it.
+export const PROVIDERS: Provider[] = ['claude', 'codex', 'gemini', 'pi', 'opencode', 'strands'];
 
 // Backend = the API server the harness CLI talks to.
 // 'anthropic' | 'openai' | 'google' are the native defaults for each harness.
@@ -54,47 +56,50 @@ export const DEFAULT_BACKEND: Record<Provider, ProviderBackend> = {
 // Hardcoded model lists per provider, surfaced in the Provider Priority UI.
 // First entry is treated as the provider's default when no model is selected.
 export const PROVIDER_MODELS: Record<Provider, string[]> = {
-  claude: ['claude-fable-5-2', 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'],
-  'claude-interactive': ['claude-fable-5-2', 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'],
-  codex: ['gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6-luna'],
+  claude: ['claude-fable-5-2', 'claude-opus-5-6', 'claude-sonnet-5-6', 'claude-haiku-5-5'],
+  'claude-interactive': ['claude-fable-5-2', 'claude-opus-5-6', 'claude-sonnet-5-6', 'claude-haiku-5-5'],
+  codex: ['gpt-6.2-sol', 'gpt-6.3-astra', 'gpt-6.1-terra', 'gpt-6-luna'],
   gemini: [
+    'gemini-helium',
+    'gemini-4-carbon',
+    'gemini-4-neon',
+    'gemini-3.8-flash',
     'gemini-3.6-flash',
-    'gemini-3.5-flash',
     'gemini-3.5-flash-lite',
     'gemini-3.1-pro-preview',
-    'gemini-3-flash-preview',
     'gemini-3.1-flash-lite',
-    'gemini-2.5-pro',
-    'gemini-2.5-flash',
   ],
   // Pi is model-agnostic and accepts any model string — free-text input is used in the UI.
   pi: [],
   // opencode uses `provider/model` identifiers (AI SDK / models.dev). Curated shortlist across
   // the providers we ship keys for; first entry is the default.
   opencode: [
-    'anthropic/claude-opus-4-8',
-    'anthropic/claude-sonnet-4-6',
-    'anthropic/claude-haiku-4-5',
-    'openai/gpt-5.5',
-    'openai/gpt-5.4',
-    'google/gemini-3-pro',
+    'anthropic/claude-opus-5-6',
+    'anthropic/claude-sonnet-5-6',
+    'anthropic/claude-haiku-5-5',
+    'openai/gpt-6.2-sol',
+    'openai/gpt-6.3-astra',
+    'google/gemini-helium',
   ],
   // Strands also uses `provider/model`. With no model selected it runs its own default, Claude on
   // Amazon Bedrock. Bedrock models sign in with AWS credentials rather than an AgentOS API key.
   strands: [
-    'anthropic/claude-opus-5-5',
-    'anthropic/claude-sonnet-5-5',
+    'anthropic/claude-opus-5-6',
+    'anthropic/claude-sonnet-5-6',
     'anthropic/claude-haiku-5-5',
     'openai/gpt-6.2-sol',
+    'google/gemini-helium',
     'google/gemini-3.6-flash',
-    'bedrock/global.anthropic.claude-opus-5-5',
-    'bedrock/global.anthropic.claude-sonnet-5',
+    'bedrock/global.anthropic.claude-opus-5-6',
+    'bedrock/global.anthropic.claude-sonnet-5-6',
   ],
 };
 
 // User-friendly display names sourced from each provider's official documentation.
 export const MODEL_LABEL: Record<string, string> = {
   'claude-fable-5-2': 'Fable 5.2',
+  'claude-opus-5-6': 'Opus 5.6',
+  'claude-sonnet-5-6': 'Sonnet 5.6',
   'claude-opus-5-5': 'Opus 5.5',
   'claude-sonnet-5-5': 'Sonnet 5.5',
   'claude-haiku-5-5': 'Haiku 5.5',
@@ -105,8 +110,10 @@ export const MODEL_LABEL: Record<string, string> = {
   'claude-sonnet-5': 'Sonnet 5',
   'claude-sonnet-4-6': 'Sonnet 4.6',
   'claude-haiku-4-5': 'Haiku 4.5',
+  'gpt-6.3-astra': 'GPT-6.3 Astra',
   'gpt-6.2-sol': 'GPT-6.2 Sol',
   'gpt-6.2-astra': 'GPT-6.2 Astra',
+  'gpt-6.1-terra': 'GPT-6.1 Terra',
   'gpt-6-luna': 'GPT-6 Luna',
   'gpt-5.6-sol': 'GPT-5.6 Sol',
   'gpt-5.6-terra': 'GPT-5.6 Terra',
@@ -114,6 +121,10 @@ export const MODEL_LABEL: Record<string, string> = {
   'gpt-5.5': 'GPT-5.5',
   'gpt-5.4': 'GPT-5.4',
   'gpt-5.4-mini': 'GPT-5.4 mini',
+  'gemini-helium': 'Gemini Helium',
+  'gemini-4-carbon': 'Gemini 4 Carbon',
+  'gemini-4-neon': 'Gemini 4 Neon',
+  'gemini-3.8-flash': 'Gemini 3.8 Flash',
   'gemini-3.6-flash': 'Gemini 3.6 Flash',
   'gemini-3.5-flash': 'Gemini 3.5 Flash',
   'gemini-3.5-flash-lite': 'Gemini 3.5 Flash-Lite',
@@ -123,18 +134,25 @@ export const MODEL_LABEL: Record<string, string> = {
   'gemini-2.5-pro': 'Gemini 2.5 Pro',
   'gemini-2.5-flash': 'Gemini 2.5 Flash',
   // opencode provider/model identifiers.
+  'openai/gpt-6.3-astra': 'GPT-6.3 Astra',
   'anthropic/claude-opus-4-8': 'Opus 4.8',
   'anthropic/claude-sonnet-4-6': 'Sonnet 4.6',
   'anthropic/claude-haiku-4-5': 'Haiku 4.5',
   'openai/gpt-5.5': 'GPT-5.5',
   'openai/gpt-5.4': 'GPT-5.4',
   'google/gemini-3-pro': 'Gemini 3 Pro',
+  // Shared by opencode and Strands.
+  'anthropic/claude-opus-5-6': 'Opus 5.6',
+  'anthropic/claude-sonnet-5-6': 'Sonnet 5.6',
+  'google/gemini-helium': 'Gemini Helium',
   // Strands provider/model identifiers.
   'anthropic/claude-opus-5-5': 'Opus 5.5',
   'anthropic/claude-sonnet-5-5': 'Sonnet 5.5',
   'anthropic/claude-haiku-5-5': 'Haiku 5.5',
   'openai/gpt-6.2-sol': 'GPT-6.2 Sol',
   'google/gemini-3.6-flash': 'Gemini 3.6 Flash',
+  'bedrock/global.anthropic.claude-opus-5-6': 'Opus 5.6 (Bedrock)',
+  'bedrock/global.anthropic.claude-sonnet-5-6': 'Sonnet 5.6 (Bedrock)',
   'bedrock/global.anthropic.claude-opus-5-5': 'Opus 5.5 (Bedrock)',
   'bedrock/global.anthropic.claude-sonnet-5': 'Sonnet 5 (Bedrock)',
 };
@@ -143,6 +161,8 @@ export const MODEL_LABEL: Record<string, string> = {
 // continue launching without silently falling back to the provider default.
 const LEGACY_PROVIDER_MODELS: Partial<Record<Provider, readonly string[]>> = {
   claude: [
+    'claude-opus-5-5',
+    'claude-sonnet-5-5',
     'claude-fable-5',
     'claude-opus-5',
     'claude-opus-4-8',
@@ -152,6 +172,8 @@ const LEGACY_PROVIDER_MODELS: Partial<Record<Provider, readonly string[]>> = {
     'claude-haiku-4-5',
   ],
   'claude-interactive': [
+    'claude-opus-5-5',
+    'claude-sonnet-5-5',
     'claude-fable-5',
     'claude-opus-5',
     'claude-opus-4-8',
@@ -160,8 +182,29 @@ const LEGACY_PROVIDER_MODELS: Partial<Record<Provider, readonly string[]>> = {
     'claude-sonnet-4-6',
     'claude-haiku-4-5',
   ],
-  codex: ['gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna', 'gpt-5.5', 'gpt-5.4', 'gpt-5.4-mini'],
-  gemini: ['gemini-3-pro', 'gemini-3-flash'],
+  codex: ['gpt-6.2-astra', 'gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna', 'gpt-5.5', 'gpt-5.4', 'gpt-5.4-mini'],
+  gemini: [
+    'gemini-3.5-flash',
+    'gemini-3-flash-preview',
+    'gemini-2.5-pro',
+    'gemini-2.5-flash',
+    'gemini-3-pro',
+    'gemini-3-flash',
+  ],
+  opencode: [
+    'anthropic/claude-opus-4-8',
+    'anthropic/claude-sonnet-4-6',
+    'anthropic/claude-haiku-4-5',
+    'openai/gpt-5.5',
+    'openai/gpt-5.4',
+    'google/gemini-3-pro',
+  ],
+  strands: [
+    'anthropic/claude-opus-5-5',
+    'anthropic/claude-sonnet-5-5',
+    'bedrock/global.anthropic.claude-opus-5-5',
+    'bedrock/global.anthropic.claude-sonnet-5',
+  ],
 };
 
 export function isKnownProviderModel(provider: Provider, model: string): boolean {

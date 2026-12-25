@@ -1,7 +1,7 @@
 // Bundled pricing table — USD per 1M tokens.
-// Prices are approximate list prices as of 2026-11. Update when a provider changes pricing.
+// Prices are approximate list prices as of 2026-12. Update when a provider changes pricing.
 // PRICING_LAST_UPDATED should be bumped whenever this table is revised.
-export const PRICING_LAST_UPDATED = '2026-11';
+export const PRICING_LAST_UPDATED = '2026-12';
 
 export type ModelPrice = {
   input: number;
@@ -15,6 +15,8 @@ export type ModelPrice = {
 
 export const TOKEN_PRICES_USD_PER_1M: Record<string, ModelPrice> = {
   // Explicit current Opus entries override the legacy 'claude-opus-4' prefix match below.
+  'claude-opus-5-6': { input: 4.0, output: 20.0, cacheRead: 0.2, cacheCreation: 5.0 },
+  'claude-sonnet-5-6': { input: 2.0, output: 10.0, cacheRead: 0.1, cacheCreation: 2.5 },
   // Claude 5.5 family + Fable 5.2 (2026-11). Listed before the 5.0 IDs so dated/suffixed
   // variants (e.g. 'claude-opus-5-5-…') prefix-match the right price instead of 'claude-opus-5'.
   'claude-opus-5-5': { input: 4.0, output: 20.0, cacheRead: 0.2, cacheCreation: 5.0 },
@@ -34,7 +36,9 @@ export const TOKEN_PRICES_USD_PER_1M: Record<string, ModelPrice> = {
   'claude-haiku-4-5': { input: 1.0, output: 5.0, cacheRead: 0.1, cacheCreation: 1.25 },
   // OpenAI list prices. codex-default is the fallback for unpinned/free-text Codex models.
   'gpt-6.2-astra': { input: 8.0, output: 40.0, cacheRead: 0.4 },
+  'gpt-6.3-astra': { input: 8.0, output: 40.0, cacheRead: 0.4 },
   'gpt-6.2-sol': { input: 2.0, output: 10.0, cacheRead: 0.1 },
+  'gpt-6.1-terra': { input: 1.0, output: 5.0, cacheRead: 0.05 },
   'gpt-6-luna': { input: 0.1, output: 0.5, cacheRead: 0.01 },
   'gpt-5.6-sol': { input: 5.0, output: 30.0, cacheRead: 0.5 },
   'gpt-5.6-terra': { input: 2.5, output: 15.0, cacheRead: 0.25 },
@@ -45,6 +49,11 @@ export const TOKEN_PRICES_USD_PER_1M: Record<string, ModelPrice> = {
   'codex-default': { input: 3.0, output: 12.0, cacheRead: 0.3 },
   // Gemini list prices. Cache read ≈ 25% of input on the 2.x line; Gemini 3.x dropped to 10%.
   'gemini-3.6-flash': { input: 1.5, output: 7.5, cacheRead: 0.15 },
+  // 3.8 Flash and 3.6 Flash list at half these rates until 2026-12-31.
+  'gemini-3.8-flash': { input: 1.5, output: 7.5, cacheRead: 0.15 },
+  'gemini-helium': { input: 1.5, output: 7.5, cacheRead: 0.075 },
+  'gemini-4-carbon': { input: 4.0, output: 20.0, cacheRead: 0.2 },
+  'gemini-4-neon': { input: 3.0, output: 15.0, cacheRead: 0.15 },
   'gemini-3.5-flash': { input: 1.5, output: 9.0, cacheRead: 0.15 },
   'gemini-3.5-flash-lite': { input: 0.3, output: 2.5, cacheRead: 0.03 },
   'gemini-3.1-pro-preview': { input: 2.0, output: 12.0, cacheRead: 0.2 },
